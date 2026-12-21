@@ -4,7 +4,7 @@ using System.Xml.Serialization;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.1.1.0")]
 [assembly:System.Reflection.AssemblyProduct("Last Train")]
 [assembly:System.Reflection.AssemblyCompany("Y Labs")]
 public class Ticket {

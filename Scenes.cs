@@ -64,42 +64,43 @@ static class Scenery {
    if(nose){R(g,0x1a2537,x+116,y+7,15,12);Light(g,x+130,y+25,22,0xffb057);}
    if(tail)R(g,0xff4436,x,y+23,4,3);
  }
- // Stops 0..2 are in the atlas. The original city panorama marks arrival.
- static readonly Bitmap[] baseScene=new Bitmap[12];
+ // Independent PNGs. The second cache is used by high-resolution exports.
+ static readonly Bitmap[] baseScene=new Bitmap[24];
  public static int Stop(double progress){
    return progress>=.90?3:progress>=2.0/3?2:progress>=1.0/3?1:0;
  }
- static void LoadStops(){
-   using(var stream=Data("stops"))using(var sheet=new Bitmap(stream)){
-     for(int city=0;city<3;city++)for(int i=0;i<3;i++){
-       int x=sheet.Width*i/3+4,y=sheet.Height*city/3+4;
-       var crop=new Rectangle(x,y,sheet.Width/3-8,sheet.Height/3-8);
-       baseScene[city*4+i]=Compose(city,sheet,crop,452);
-     }
-   }
- }
- static Bitmap Compose(int city,Bitmap source,Rectangle crop,int height){
-   var b=new Bitmap(960,440,PixelFormat.Format32bppPArgb);
-   using(var g=Graphics.FromImage(b)){
+ static Bitmap Base(int city,int stop,int scale){
+   int key=(scale-1)*12+city*4+stop;
+   if(baseScene[key]!=null)return baseScene[key];
+   var b=new Bitmap(960*scale,440*scale,PixelFormat.Format32bppPArgb);
+   string name=stop==3?"art"+city:"stop"+city+stop;
+   using(var stream=Data(name))using(var source=new Bitmap(stream))
+   using(var g=Graphics.FromImage(b))using(var attr=new ImageAttributes()){
     g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-    g.DrawImage(source,new Rectangle(0,0,960,height),crop,GraphicsUnit.Pixel);
+    g.PixelOffsetMode=PixelOffsetMode.Half;
+    attr.SetWrapMode(WrapMode.TileFlipXY);
+    // Cover the viewport without stretching architecture. Preserve the skyline on arrival.
+    double factor=Math.Max((double)b.Width/source.Width,(double)b.Height/source.Height);
+    int width=(int)Math.Ceiling(source.Width*factor),height=(int)Math.Ceiling(source.Height*factor);
+    int x=(b.Width-width)/2,y=stop==3?0:(b.Height-height)/2;
+    g.DrawImage(source,new Rectangle(x,y,width,height),0,0,source.Width,source.Height,GraphicsUnit.Pixel,attr);
+    g.PixelOffsetMode=PixelOffsetMode.Default;
+    g.ScaleTransform(scale,scale);
     Bridge(g,city);
     using(var brush=new LinearGradientBrush(new Rectangle(0,0,960,94),Color.FromArgb(173,9,11,26),Color.Transparent,90f))g.FillRectangle(brush,0,0,960,94);
     using(var brush=new LinearGradientBrush(new Rectangle(0,395,960,45),Color.Transparent,C(0x101322),90f))g.FillRectangle(brush,0,395,960,45);
    }
-   return b;
- }
- static Bitmap Base(int city,int stop){
-   if(baseScene[0]==null)LoadStops();
-   int key=city*4+stop;
-   return baseScene[key]??(baseScene[key]=Compose(city,Art(city),new Rectangle(0,0,960,540),540));
+   return baseScene[key]=b;
  }
  static void Landscape(Graphics g,int city,int stop,int prior,float blend){
-   g.DrawImage(Base(city,blend>=1?stop:prior),0,0,960,440);
+   int scale;
+   using(var m=g.Transform)scale=m.Elements[0]>1.05f?2:1;
+   if(scale==1)g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+   g.DrawImage(Base(city,blend>=1?stop:prior,scale),0,0,960,440);
    if(blend>=1)return;
    using(var attr=new ImageAttributes()){
      attr.SetColorMatrix(new ColorMatrix{Matrix33=blend});
-     g.DrawImage(Base(city,stop),new Rectangle(0,0,960,440),0,0,960,440,GraphicsUnit.Pixel,attr);
+     g.DrawImage(Base(city,stop,scale),new Rectangle(0,0,960,440),0,0,960*scale,440*scale,GraphicsUnit.Pixel,attr);
    }
  }
  public static void Draw(Graphics g,int city,int weather,double t,double travel,bool reduced,int stop,int prior,float blend){
