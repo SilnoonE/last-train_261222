@@ -4,7 +4,7 @@ using System.Xml.Serialization;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-[assembly:System.Reflection.AssemblyVersion("1.1.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Last Train")]
 [assembly:System.Reflection.AssemblyCompany("Y Labs")]
 public class Ticket {
@@ -12,6 +12,7 @@ public class Ticket {
 }
 public class Journal {
  public int City, Language, Weather, Minutes=25, Rest=5, Ride, Duration=1500, Mode;
+ public int Train, Rail;
  public bool Pin, Audio, Quiet;
  public double Elapsed;
  public string Task="";
@@ -23,6 +24,8 @@ public class Journal {
      using(var file=File.OpenRead(f)){
       var j=(Journal)xml.Deserialize(file);
       if(j.City<0||j.City>2||j.Language<0||j.Language>2||j.Weather<0||j.Weather>2||j.Minutes<1||j.Minutes>180||j.Rest<1||j.Rest>60||j.Mode<0||j.Mode>3||j.Duration<60||j.Duration>10800||j.Elapsed<0||j.Elapsed>j.Duration||Double.IsNaN(j.Elapsed)||j.Task==null||j.Tickets==null||j.Tickets.Exists(t=>t==null||t.City<0||t.City>2||t.Minutes<1||t.Minutes>180))continue;
+      if(j.Train<0||j.Train>2)j.Train=0;
+      if(j.Rail<0||j.Rail>2)j.Rail=0;
       return j;
      }
    }catch(Exception){}

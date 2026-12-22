@@ -41,6 +41,49 @@ static class Scenery {
    for(int x=0;x<960;x+=10){R(g,dark,x,366,6,5);R(g,hi,x,366,4,1);}
    for(int x=25;x<960;x+=190){Light(g,x,374,18,0xff9249);R(g,0xffc473,x-4,373,9,2);}
  }
+ public static void Coach(Graphics g,int x,int city,bool nose,bool tail,int train){
+   if(train==0){Car(g,x,city,nose,tail);return;}
+   int ink=0x100f21,brass=0xf9be70;
+   int accent=new[]{0x167880,0xac322d,0x234eab}[city];
+   int y=330;
+   R(g,ink,x-3,y+22,136,7);
+   for(int n=0;n<2;n++){
+     int a=x+12+n*87;R(g,ink,a,y+28,20,9);R(g,0x635665,a+3,y+32,14,2);
+   }
+   if(train==1){
+     // Midnight double-deck sleeper with brass trim and a softly lit vestibule.
+     R(g,ink,x-2,y-7,135,39);R(g,ink,x+4,y-10,123,4);
+     R(g,0x455173,x+4,y-9,122,3);R(g,0x202640,x,y-5,131,34);
+     R(g,brass,x,y-5,131,1);R(g,brass,x,y+26,131,1);
+     R(g,accent,x,y+9,131,4);R(g,brass,x,y+10,131,1);
+     for(int row=0;row<2;row++)for(int i=0;i<9;i++){
+       int a=x+5+i*12,b=y-2+row*18;
+       R(g,ink,a-1,b-1,10,10);R(g,(row+i)%4==1?0x826054:0xffac54,a,b,8,8);
+       if((row+i)%4!=1)R(g,0xffe9af,a+1,b,6,6);
+       R(g,0x88513a,a+2,b+6,5,2);
+     }
+     R(g,0x51516b,x+115,y-2,12,27);R(g,ink,x+116,y,10,24);
+     R(g,0xffcd82,x+118,y+3,6,11);R(g,brass,x+117,y+20,2,2);
+   }else{
+     // Tapered express ends, panoramic glass and the original city stripe.
+     var state=g.Save();
+     g.TranslateTransform(x+(tail?131:0),y);if(tail)g.ScaleTransform(-1,1);
+     int a=nose||tail?97:129;
+     Point[] body={new Point(0,4),new Point(a,4),new Point(Math.Min(a+5,131),6),new Point(131,23),new Point(131,27),new Point(124,30),new Point(0,30)};
+     using(var brush=new SolidBrush(C(0xffeed9)))using(var pen=new Pen(C(ink),2)){g.FillPolygon(brush,body);g.DrawPolygon(pen,body);}
+     R(g,0x9ea8be,2,5,a-4,2);
+     R(g,0x162039,0,8,a,11);
+     for(int i=4;i<a-7;i+=13){R(g,0xcc9476,i,10,10,7);R(g,0xffdf97,i,10,10,5);}
+     if(nose||tail){
+       using(var b=new SolidBrush(C(0x192538)))g.FillPolygon(b,new[]{new Point(95,8),new Point(104,8),new Point(121,19),new Point(95,19)});
+       L(g,0x8ec8db,104,10,114,16,2);
+     }
+     R(g,accent,0,22,129,3);R(g,0x8990a6,0,28,123,2);R(g,0x495268,8,2,36,2);
+     g.Restore(state);
+   }
+   if(nose){Light(g,x+129,y+23,24,0xffb35b);R(g,0xfff4cd,x+124,y+21,6,3);}
+   if(tail)R(g,0xff4b39,x,y+23,5,3);
+ }
  static void Car(Graphics g,int x,int city,bool nose,bool tail){
    int stripe=new[]{0x167880,0xac322d,0x234eab}[city],body=new[]{0xd8ccc1,0xf5d7ad,0xf7ede1}[city];
    int y=330;
@@ -103,7 +146,7 @@ static class Scenery {
      g.DrawImage(Base(city,stop,scale),new Rectangle(0,0,960,440),0,0,960*scale,440*scale,GraphicsUnit.Pixel,attr);
    }
  }
- public static void Draw(Graphics g,int city,int weather,double t,double travel,bool reduced,int stop,int prior,float blend){
+ public static void Draw(Graphics g,int city,int weather,double t,double travel,bool reduced,int stop,int prior,float blend,int train){
    var save=g.Save();g.SetClip(new Rectangle(0,0,960,440));g.SmoothingMode=SmoothingMode.None;
    Landscape(g,city,stop,prior,blend);
    if(!reduced){
@@ -117,7 +160,7 @@ static class Scenery {
    for(int j=-1;j<=1;j++){
     int x=(int)(travel%1110)+155+j*1110;
     if(x+577<0||x>960)continue;
-    for(int k=0;k<4;k++)Car(g,x+136*k,city,k==3,k==0);
+    for(int k=0;k<4;k++)Coach(g,x+136*k,city,k==3,k==0,train);
    }
    for(int i=0;i<960;i+=18)R(g,0x191727,i,361,2,8);
    R(g,0x493241,0,361,960,1);R(g,0xffbd7b,0,360,960,1);
