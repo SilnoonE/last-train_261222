@@ -2,7 +2,7 @@
 
 2026.12.22 · v1.2.0 · Main.cs 발췌
 
-[프로젝트 소개로 돌아가기](README.md)
+[프로젝트 소개](../README.md) · [화면 갤러리](Gallery.md) · [구조와 검증](Architecture.md) · [코드 해설](Window.md)
 
 ## 풍경과 열차를 따로 고르는 방법
 
